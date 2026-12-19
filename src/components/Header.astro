@@ -1,0 +1,195 @@
+---
+import { withBase } from '../utils/url';
+
+interface Props {
+  active?: 'home' | 'blog' | 'about';
+}
+const { active } = Astro.props;
+
+// 12x12 像素月牙
+const MOON = [
+  '000011110000',
+  '001111110000',
+  '011111000000',
+  '111110000000',
+  '111100000000',
+  '111100000000',
+  '111100000000',
+  '111100000000',
+  '111110000000',
+  '011111000000',
+  '001111110000',
+  '000011110000',
+];
+const rects: [number, number][] = [];
+MOON.forEach((row, y) => {
+  [...row].forEach((c, x) => {
+    if (c === '1') rects.push([x, y]);
+  });
+});
+
+const links = [
+  { href: withBase('/'), label: '首页', key: 'home' },
+  { href: withBase('/blog/'), label: '日志', key: 'blog' },
+  { href: withBase('/about/'), label: '关于', key: 'about' },
+  { href: withBase('/rss.xml'), label: 'RSS', key: 'rss' },
+];
+---
+
+<header class="site-header" id="site-header">
+  <a href={withBase('/')} class="brand" aria-label="WAHAHA.BLOG 首页">
+    <svg
+      class="logo-moon"
+      viewBox="0 0 12 12"
+      width="24"
+      height="24"
+      shape-rendering="crispEdges"
+      aria-hidden="true"
+    >
+      {rects.map(([x, y]) => (
+        <rect x={x} y={y} width="1" height="1" fill="currentColor"></rect>
+      ))}
+    </svg>
+    <span class="brand-name">WAHAHA<span class="brand-dot">.</span>BLOG</span>
+    <span class="brand-sub">日志</span>
+  </a>
+
+  <nav class="site-nav" aria-label="主导航">
+    {links.map((l) => (
+      <a
+        href={l.href}
+        class:list={[{ active: active === l.key }]}
+        target={l.key === 'rss' ? '_blank' : undefined}
+        rel={l.key === 'rss' ? 'noopener' : undefined}
+      >
+        {l.label}
+      </a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: var(--pad);
+    border-bottom: 1px solid transparent;
+    transition:
+      background 0.16s steps(4),
+      border-color 0.16s steps(4);
+  }
+
+  :global(.site-header.is-scrolled) {
+    background: rgba(0, 0, 0, 0.92);
+    border-bottom-color: var(--line);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    flex: none;
+  }
+
+  .logo-moon {
+    flex: none;
+    transition: transform 0.3s steps(4);
+  }
+
+  .brand:hover .logo-moon {
+    transform: rotate(-30deg);
+  }
+
+  .brand-name {
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .brand-dot {
+    color: var(--muted);
+  }
+
+  .brand-sub {
+    font-size: 14px;
+    color: #b5b5b5;
+    margin-left: 2px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 5.4vw, 84px);
+    padding-right: 0;
+  }
+
+  .site-nav a {
+    position: relative;
+    padding-block: 6px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.68);
+    white-space: nowrap;
+    transition: color 0.1s steps(2);
+  }
+
+  .site-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: #fff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.14s steps(3);
+  }
+
+  .site-nav a:hover,
+  .site-nav a.active {
+    color: #fff;
+  }
+
+  .site-nav a:hover::after,
+  .site-nav a.active::after {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 760px) {
+    .brand-name {
+      font-size: 15px;
+    }
+
+    .brand-sub {
+      display: none;
+    }
+
+    .logo-moon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .site-nav {
+      gap: 16px;
+      padding-right: 0;
+    }
+
+    .site-nav a {
+      font-size: 13px;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { withBase } from '../utils/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-motto">
+      <p>在月之暗面，记录每一次微小的闪光</p>
+      <p class="footer-motto-en">Stay curious. Keep building.</p>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">
+        <p>© {year} WAHAHA.BLOG · All Rights Reserved</p>
+        <p class="footer-copy-dim">Built with Astro · Typeface: Fusion Pixel</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-col-title">频道</p>
+          <a href={withBase('/')}>首页</a>
+          <a href={withBase('/blog/')}>日志</a>
+          <a href={withBase('/about/')}>关于</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-title">连接</p>
+          <a href={withBase('/rss.xml')}>RSS 订阅</a>
+          <a href="https://github.com/618lixin" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:hi@example.com">写信给我</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(72px, 12vh, 130px);
+    padding-bottom: 36px;
+    background: #000;
+  }
+
+  .footer-motto {
+    text-align: center;
+    font-size: clamp(17px, 1.8vw, 22px);
+    line-height: 2;
+    color: #fff;
+    letter-spacing: 0.04em;
+    margin-bottom: clamp(72px, 12vh, 130px);
+  }
+
+  .footer-motto-en {
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .footer-copy {
+    font-size: 12.5px;
+    line-height: 2;
+    color: #b5b5b5;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-copy-dim {
+    color: var(--muted);
+  }
+
+  .footer-cols {
+    display: flex;
+    gap: clamp(48px, 7vw, 110px);
+    padding-right: clamp(0px, 3vw, 40px);
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .footer-col-title {
+    font-size: 15px;
+    color: #fff;
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-col a {
+    color: var(--muted);
+    transition: color 0.08s steps(2);
+    align-self: flex-start;
+    border-bottom: 1px solid transparent;
+  }
+
+  .footer-col a:hover {
+    color: #fff;
+    border-bottom-color: #fff;
+  }
+
+  @media (max-width: 640px) {
+    .footer-bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+
+    .footer-cols {
+      padding-right: 0;
+      gap: 64px;
+    }
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+import '@fontsource/fusion-pixel-12px-monospaced-sc';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'blog' | 'about';
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = '哇哈哈的个人博客：在月之暗面，记录 AI 工具、强化学习、创作手记与每一次微小的闪光。',
+  active,
+  hideFooter = false,
+} = Astro.props;
+
+const siteTitle = 'WAHAHA.BLOG';
+const fullTitle = title
+  ? `${title} — ${siteTitle}`
+  : `${siteTitle} — 在月之暗面，记录每一次微小的闪光`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://618lixin.github.io');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={siteTitle} href={withBase('/rss.xml')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="crt" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <Header active={active} />
+    <main id="main">
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+
+    <script>
+      // 顶栏滚动状态
+      const header = document.getElementById('site-header');
+      const onScroll = () => {
+        header?.classList.toggle('is-scrolled', window.scrollY > 24);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // 滚动渐显
+      const reveals = document.querySelectorAll('.reveal');
+      if (reveals.length) {
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-in');
+                  io.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -6% 0px' },
+          );
+          reveals.forEach((el) => io.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add('is-in'));
+        }
+      }
+
+      // 代码块复制按钮
+      document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.type = 'button';
+        btn.textContent = 'COPY';
+        btn.setAttribute('aria-label', '复制代码');
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code');
+          const text = code?.innerText ?? '';
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              ok = document.execCommand('copy');
+            } catch {
+              ok = false;
+            }
+            ta.remove();
+          }
+          btn.textContent = ok ? 'COPIED' : 'FAILED';
+          if (ok) {
+            btn.classList.add('is-done');
+            window.setTimeout(() => {
+              btn.textContent = 'COPY';
+              btn.classList.remove('is-done');
+            }, 1600);
+          }
+        });
+        pre.appendChild(btn);
+      });
+    </script>
+
+    <style>
+      .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 16px;
+        z-index: 200;
+        padding: 10px 18px;
+        background: #fff;
+        color: #000;
+        font-size: 14px;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+    </style>
+  </body>
+</html>

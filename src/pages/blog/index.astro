@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getSortedPosts, getAllTags } from '../../utils/posts';
+import { withBase } from '../../utils/url';
+
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout title="日志归档" description="哇哈哈的全部日志归档：AI 工具、强化学习、创作手记与前端折腾。" active="blog">
+  <div class="page">
+    <div class="wrap">
+      <header class="archive-head">
+        <p class="eyebrow">TRANSMISSION ARCHIVE // ALL LOGS</p>
+        <h1 class="archive-title">日志归档</h1>
+        <p class="archive-desc">
+          共 {posts.length} 篇记录，按发布时间倒序排列。选一个标签，或者从头翻到尾。
+        </p>
+      </header>
+
+      <div class="filter-bar" role="group" aria-label="按标签筛选">
+        <button class="filter-btn is-active" type="button" data-filter="all">
+          全部 <span>{posts.length}</span>
+        </button>
+        {
+          tags.map((t) => (
+            <button class="filter-btn" type="button" data-filter={t.tag}>
+              #{t.tag} <span>{t.count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="filter-status" id="filter-status" aria-live="polite">
+        当前显示全部 {posts.length} 篇
+      </p>
+
+      <div class="post-list" id="post-list">
+        {posts.map((post, i) => <PostRow post={post} index={i} />)}
+      </div>
+
+      <p class="empty-tip" id="empty-tip" hidden>没有找到匹配的日志，换个标签试试。</p>
+
+      <div class="archive-foot">
+        <a class="section-link" href={withBase('/')}>← 回到首页</a>
+        <a class="section-link" href={withBase('/rss.xml')} target="_blank" rel="noopener">
+          用 RSS 订阅 <span class="arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#post-list .post-row'));
+  const status = document.getElementById('filter-status');
+  const empty = document.getElementById('empty-tip');
+  const list = document.getElementById('post-list');
+
+  function applyFilter(filter: string) {
+    let shown = 0;
+    for (const row of rows) {
+      const tags = (row.dataset.tags ?? '').split('|');
+      const ok = filter === 'all' || tags.includes(filter);
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.filter === filter));
+    if (status) {
+      status.textContent =
+        filter === 'all' ? `当前显示全部 ${shown} 篇` : `标签 #${filter} · 共 ${shown} 篇`;
+    }
+    if (empty) empty.hidden = shown > 0;
+    if (list) list.style.display = shown > 0 ? '' : 'none';
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter ?? 'all';
+      applyFilter(filter);
+      const url = new URL(window.location.href);
+      if (filter === 'all') url.searchParams.delete('tag');
+      else url.searchParams.set('tag', filter);
+      window.history.replaceState(null, '', url);
+    });
+  });
+
+  const initial = new URLSearchParams(window.location.search).get('tag');
+  if (initial && buttons.some((b) => b.dataset.filter === initial)) {
+    applyFilter(initial);
+  }
+</script>
+
+<style>
+  .archive-head {
+    max-width: 760px;
+  }
+
+  .archive-title {
+    margin-top: 14px;
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+  }
+
+  .archive-desc {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: clamp(28px, 4vh, 40px);
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #b5b5b5;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    transition:
+      background 0.08s steps(2),
+      color 0.08s steps(2),
+      border-color 0.08s steps(2);
+  }
+
+  .filter-btn span {
+    margin-left: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .filter-btn:hover {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .filter-btn.is-active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+
+  .filter-btn.is-active span {
+    color: #444;
+  }
+
+  .filter-status {
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+  }
+
+  .empty-tip {
+    margin-top: 40px;
+    padding: 40px 0;
+    text-align: center;
+    color: var(--muted);
+    border-block: 1px dashed var(--line-strong);
+  }
+
+  .archive-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+</style>

@@ -1,0 +1,378 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+
+const profile = [
+  ['代号', '哇哈哈 / WAHAHA'],
+  ['坐标', '南京 · 32°03′N 118°46′E'],
+  ['身份', '南京大学在读'],
+  ['模式', 'AI 辅助构建 · 氛围编码'],
+  ['正在', '强化学习 / 图画书 / 这个博客'],
+  ['装备', 'Astro · Fusion Pixel · Canvas · Kimi'],
+];
+
+const timeline = [
+  { date: '2026.10', text: '重开博客，定下「先写完，再美化」' },
+  { date: '2026.10', text: '创作山海经图画书《我爸爸是开明兽》（30 页）' },
+  { date: '2026.11', text: '跟完 B 站强化学习课，动手写 bili-review' },
+  { date: '2026.12', text: '讲义工具按 Learnova 的设计语言改版' },
+  { date: '2026.12', text: '博客像素风改造：把首页搬到月之暗面' },
+];
+---
+
+<BaseLayout title="关于" description="关于哇哈哈：南京大学在读，AI 辅助构建的重度用户，这个像素风博客的主人。" active="about">
+  <div class="page">
+    <div class="wrap">
+      <header class="about-head">
+        <p class="eyebrow">PROFILE // WHO IS WAHAHA</p>
+        <h1 class="about-title">关于哇哈哈</h1>
+        <p class="about-lead">
+          南京大学在读，喜欢把 AI 当成搭档一起折腾：写代码、画画、拆工具，再把过程写成日志。
+        </p>
+      </header>
+
+      <div class="profile-grid">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal-title">wahaha@nju: ~</span>
+          </div>
+          <pre class="terminal-body"><span class="t-p">$</span> whoami --verbose
+哇哈哈 / WAHAHA
+南京大学在读 · AI 辅助构建的重度用户
+
+<span class="t-p">$</span> cat philosophy.txt
+先让它跑起来，再让它好看。
+先把它写完，再把它美化。
+允许粗糙，但不允许不真实。
+
+<span class="t-p">$</span> ls ~/projects
+astro-pixel-blog/     这个像素风博客
+bili-review/          B 站网课 → 图文讲义
+kaikoku-father/       《开明兽》图画书
+rl-notes/             强化学习课程笔记
+
+<span class="t-p">$</span> <span class="blink">▮</span></pre>
+        </div>
+
+        <aside class="dossier" aria-label="档案卡">
+          <p class="dossier-title">档案卡 // DOSSIER</p>
+          <dl class="dossier-list">
+            {
+              profile.map(([k, v]) => (
+                <div class="dossier-row">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </aside>
+      </div>
+
+      <section class="about-section">
+        <div class="about-section-head">
+          <p class="eyebrow">SECTION 01 // TIMELINE</p>
+          <h2 class="about-h2">最近的时间线</h2>
+        </div>
+        <ol class="timeline">
+          {
+            timeline.map((item) => (
+              <li class="timeline-item">
+                <span class="timeline-date">{item.date}</span>
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <span class="timeline-text">{item.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="about-section">
+        <div class="about-section-head">
+          <p class="eyebrow">SECTION 02 // ABOUT THIS SITE</p>
+          <h2 class="about-h2">关于这个站点</h2>
+        </div>
+        <div class="site-notes">
+          <p>
+            本站由 <strong>Astro</strong> 静态生成，没有后端、没有数据库、没有追踪脚本，加载即读完。
+          </p>
+          <ul>
+            <li>视觉上只用了黑、白、灰三种颜色，加上一点在深夜里显得很酷的噪点；</li>
+            <li>字体是开源的 <strong>Fusion Pixel 12px Monospaced</strong>，中文和英文共用同一套像素网格；</li>
+            <li>首页那颗月亮与星环由 <code>Canvas</code> 实时抖动渲染，帧率约 14 fps；</li>
+            <li>文章用 Markdown 书写，支持 RSS 订阅。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <div class="about-section-head">
+          <p class="eyebrow">SECTION 03 // SAY HI</p>
+          <h2 class="about-h2">找到我</h2>
+        </div>
+        <div class="contact-row">
+          <a class="btn-pixel" href={withBase('/rss.xml')}>RSS 订阅 <span class="arrow">→</span></a>
+          <a class="btn-pixel" href="https://github.com/618lixin" target="_blank" rel="noopener">
+            GitHub <span class="arrow">→</span>
+          </a>
+          <a class="btn-pixel" href="mailto:hi@example.com">写信给我 <span class="arrow">→</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-head {
+    max-width: 760px;
+  }
+
+  .about-title {
+    margin-top: 14px;
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+  }
+
+  .about-lead {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--fg-body);
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+    margin-top: clamp(36px, 6vh, 56px);
+  }
+
+  .terminal {
+    border: 1px solid var(--line-strong);
+    background: #080808;
+    box-shadow: 10px 10px 0 0 #141414;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #0b0b0b;
+  }
+
+  .terminal-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .terminal-dots i {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+  }
+
+  .terminal-dots i:nth-child(2) {
+    background: var(--muted);
+  }
+
+  .terminal-dots i:nth-child(3) {
+    background: #3a3a3a;
+  }
+
+  .terminal-title {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .terminal-body {
+    margin: 0;
+    padding: 22px 24px 26px;
+    font-family: var(--px);
+    font-size: 13.5px;
+    line-height: 2.05;
+    color: #c9c9c9;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .t-p {
+    color: #fff;
+  }
+
+  .dossier {
+    border: 1px solid var(--line);
+    background: #050505;
+    padding: 22px 24px;
+  }
+
+  .dossier-title {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+
+  .dossier-list {
+    margin: 0;
+  }
+
+  .dossier-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.8;
+  }
+
+  .dossier-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+  }
+
+  .dossier-row dt {
+    color: var(--muted);
+  }
+
+  .dossier-row dd {
+    margin: 0;
+    color: var(--fg-soft);
+  }
+
+  .about-section {
+    margin-top: clamp(64px, 10vh, 104px);
+  }
+
+  .about-section-head {
+    margin-bottom: clamp(24px, 4vh, 36px);
+  }
+
+  .about-h2 {
+    margin-top: 12px;
+    font-size: clamp(24px, 2.6vw, 34px);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  .timeline {
+    max-width: 820px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 108px 20px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 14px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .timeline-item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline-date {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .timeline-dot {
+    position: relative;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    justify-self: center;
+  }
+
+  .timeline-item:first-child .timeline-dot {
+    box-shadow: 0 0 0 4px #000, 0 0 0 5px #3a3a3a;
+  }
+
+  .timeline-text {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--fg-soft);
+  }
+
+  .site-notes {
+    max-width: 760px;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--fg-body);
+  }
+
+  .site-notes strong {
+    color: #fff;
+    font-weight: 400;
+    text-shadow: 0.035em 0 0 currentColor;
+  }
+
+  .site-notes ul {
+    margin-top: 14px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-notes li {
+    position: relative;
+    padding-left: 22px;
+    margin-top: 8px;
+  }
+
+  .site-notes li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.82em;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+  }
+
+  .site-notes code {
+    padding: 1px 6px;
+    font-size: 0.92em;
+    color: #fff;
+    background: #161616;
+    border: 1px solid #2c2c2c;
+  }
+
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .profile-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .timeline-item {
+      grid-template-columns: 84px 16px minmax(0, 1fr);
+      gap: 0 10px;
+    }
+
+    .timeline-text {
+      font-size: 14px;
+    }
+  }
+</style>

@@ -1,0 +1,639 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroCanvas from '../components/HeroCanvas.astro';
+import PostRow from '../components/PostRow.astro';
+import Ticker from '../components/Ticker.astro';
+import { getSortedPosts, getAllTags, countWords } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+const posts = await getSortedPosts();
+const latest = posts[0];
+const recent = posts.slice(0, 4);
+const tags = getAllTags(posts);
+const totalWords = posts.reduce((sum, p) => sum + countWords(p.body), 0);
+const firstDate = posts.length ? posts[posts.length - 1].data.pubDate : new Date();
+const days = Math.max(1, Math.ceil((Date.now() - firstDate.getTime()) / 86400000));
+
+const stats = [
+  {
+    value: String(posts.length).padStart(2, '0'),
+    label: '篇文章',
+    desc: '关于 AI 工具、强化学习、创作手记，以及那些还没想明白的事。',
+  },
+  {
+    value: `${(totalWords / 1000).toFixed(1)}k`,
+    label: '字的总和',
+    desc: '大多数是在深夜写完的，剩下的在凌晨。',
+  },
+  {
+    value: String(tags.length).padStart(2, '0'),
+    label: '个标签',
+    desc: '从强化学习到山海经，话题之间偶尔会互相串门。',
+  },
+  {
+    value: String(days),
+    label: '天持续探索',
+    desc: '从第一篇日志算起，保持好奇，慢慢更新。',
+  },
+];
+---
+
+<BaseLayout active="home">
+  <!-- ======================= HERO ======================= -->
+  <section class="hero" id="top" aria-label="首页首屏">
+    <HeroCanvas />
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="hero-top">
+      <h1 class="hero-title">
+        <span class="hero-title-text" data-text="WAHAHA.BLOG">WAHAHA.BLOG</span>
+      </h1>
+      <p class="hero-sub">
+        在月之暗面，把想法敲进光里<span class="hero-caret blink" aria-hidden="true">▮</span>
+      </p>
+    </div>
+
+    <div class="hero-bl">
+      <p class="hero-kicker">// 最新信号 · LATEST TRANSMISSION</p>
+      {
+        latest && (
+          <a class="hero-latest" href={`${withBase('/blog/')}${latest.id}/`}>
+            {latest.data.title} <span class="arrow">→</span>
+          </a>
+        )
+      }
+      <p class="hero-note">
+        记录 AI 工具、强化学习、创作手记，以及那些还没想明白的事。
+      </p>
+    </div>
+
+    <div class="hero-br" aria-hidden="true">
+      <p class="hero-br-small">// KEEP WRITING</p>
+      <p class="hero-big">Write your</p>
+      <p class="hero-big">own story</p>
+    </div>
+
+    <aside class="hero-side" aria-hidden="true">
+      WAHAHA.BLOG // 32°03′N 118°46′E // EST. 2026
+    </aside>
+
+    <a class="hero-scroll" href="#latest" aria-label="向下滚动查看最新日志">
+      <span class="chevrons" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>滑动开启探索</span>
+    </a>
+  </section>
+
+  <Ticker />
+
+  <!-- ======================= 最新日志 ======================= -->
+  <section class="home-section" id="latest">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">SECTION 01 // TRANSMISSIONS</p>
+          <h2 class="section-title">最新日志</h2>
+        </div>
+        <a class="section-link" href={withBase('/blog/')}>全部日志 <span class="arrow">→</span></a>
+      </div>
+
+      <div class="post-list reveal">
+        {recent.map((post, i) => <PostRow post={post} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 探索阶段 ======================= -->
+  <section class="home-section home-section--stats" id="stats">
+    <div class="wrap">
+      <div class="stats-head reveal">
+        <p class="eyebrow eyebrow--plain">SECTION 02 // EXPLORATION STATUS</p>
+        <h2 class="section-title">探索阶段</h2>
+      </div>
+
+      <div class="stats-grid">
+        {
+          stats.map((s) => (
+            <div class="stat reveal">
+              <p class="stat-value">{s.value}</p>
+              <p class="stat-label">{s.label}</p>
+              <p class="stat-desc">{s.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 关于 ======================= -->
+  <section class="home-section" id="about">
+    <div class="wrap about-grid">
+      <div class="about-copy reveal">
+        <p class="eyebrow">SECTION 03 // WHO AM I</p>
+        <h2 class="section-title">关于哇哈哈</h2>
+        <p>
+          南京大学在读，热衷于把 AI 当成搭档一起折腾。白天上课，晚上写代码、画画、
+          拆解各种工具，再把过程写下来。
+        </p>
+        <p>
+          相信「先写完，再美化」：先让东西跑起来、让想法落下来，再慢慢把外壳打磨成喜欢的样子。
+          这个像素风的博客，就是其中一次打磨。
+        </p>
+        <a class="section-link about-link" href={withBase('/about/')}>阅读完整档案 <span class="arrow">→</span></a>
+      </div>
+
+      <div class="terminal reveal" role="img" aria-label="终端风格的自我介绍">
+        <div class="terminal-bar">
+          <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="terminal-title">wahaha@nju: ~</span>
+        </div>
+        <pre class="terminal-body"><span class="t-p">$</span> whoami
+哇哈哈 / WAHAHA
+
+<span class="t-p">$</span> cat interests.txt
+AI 工具 · 强化学习 · 图画书 · 前端折腾
+
+<span class="t-p">$</span> uptime
+保持好奇 · 持续构建 · 仍在折腾
+
+<span class="t-p">$</span> <span class="blink">▮</span></pre>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ======================= HERO ======================= */
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .hero :global(.hero-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.28) 15%,
+        transparent 30%,
+        transparent 60%,
+        rgba(0, 0, 0, 0.55) 82%,
+        rgba(0, 0, 0, 0.94) 100%
+      ),
+      radial-gradient(ellipse at 52% 46%, transparent 34%, rgba(0, 0, 0, 0.2) 62%, rgba(0, 0, 0, 0.66) 100%);
+  }
+
+  .hero-top {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-h) + clamp(20px, 5.5vh, 56px));
+    left: var(--pad);
+    right: var(--pad);
+    animation: hero-enter 0.7s steps(7) both;
+  }
+
+  .hero-title {
+    font-size: clamp(38px, 4.6vw, 64px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: #fff;
+    text-shadow:
+      0 0 2px #000,
+      0 3px 0 rgba(0, 0, 0, 0.85),
+      0 0 24px rgba(0, 0, 0, 0.8);
+  }
+
+  .hero-title-text {
+    display: inline-block;
+    animation: title-glitch 9s steps(1) infinite;
+  }
+
+  .hero-sub {
+    margin-top: clamp(6px, 1.2vh, 12px);
+    font-size: clamp(20px, 2.6vw, 38px);
+    line-height: 1.45;
+    color: #fff;
+    letter-spacing: 0.03em;
+    text-shadow:
+      0 0 2px #000,
+      0 3px 0 rgba(0, 0, 0, 0.85),
+      0 0 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .hero-caret {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.78em;
+    transform: translateY(-0.05em);
+  }
+
+  .hero-bl {
+    position: absolute;
+    z-index: 2;
+    left: var(--pad);
+    bottom: clamp(92px, 13vh, 128px);
+    max-width: min(460px, 38vw);
+    animation: hero-enter 0.7s steps(7) 0.25s both;
+  }
+
+  .hero-kicker {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: #b0b0b0;
+    margin-bottom: 8px;
+    text-shadow: 0 0 8px #000, 0 2px 0 #000;
+  }
+
+  .hero-latest {
+    display: inline-block;
+    font-size: clamp(15px, 1.45vw, 20px);
+    line-height: 1.7;
+    color: #fff;
+    border-bottom: 1px solid #5a5a5a;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #000, 0 2px 0 #000;
+    transition:
+      background 0.08s steps(2),
+      color 0.08s steps(2),
+      border-color 0.08s steps(2);
+  }
+
+  .hero-latest:hover {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    text-shadow: none;
+  }
+
+  .hero-latest:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .hero-note {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #a6a6a6;
+    text-shadow: 0 0 8px #000, 0 2px 0 #000;
+  }
+
+  .hero-br {
+    position: absolute;
+    z-index: 2;
+    right: var(--pad);
+    bottom: clamp(92px, 12vh, 120px);
+    text-align: right;
+    animation: hero-enter 0.7s steps(7) 0.4s both;
+  }
+
+  .hero-br-small {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: #b0b0b0;
+    margin-bottom: 8px;
+    text-shadow: 0 0 8px #000, 0 2px 0 #000;
+  }
+
+  .hero-big {
+    font-size: clamp(26px, 3.6vw, 52px);
+    line-height: 1.28;
+    color: #fff;
+    letter-spacing: 0.02em;
+    text-shadow:
+      0 0 2px #000,
+      0 3px 0 #000,
+      0 0 22px #000;
+  }
+
+  .hero-side {
+    position: absolute;
+    z-index: 2;
+    right: calc(var(--pad) * 0.72);
+    top: 35%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    color: #9a9a9a;
+    text-shadow: 0 0 8px #000;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: clamp(12px, 2.4vh, 24px);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: #9a9a9a;
+    text-shadow: 0 0 8px #000;
+    transition: color 0.1s steps(2);
+  }
+
+  .hero-scroll:hover {
+    color: #fff;
+  }
+
+  .chevrons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chevrons i {
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) scale(0.82);
+    animation: chev 1.5s steps(3) infinite;
+    opacity: 0.25;
+  }
+
+  .chevrons i:first-child {
+    margin-top: 0;
+  }
+
+  .chevrons i:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  .chevrons i:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+
+  @keyframes chev {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes title-glitch {
+    0%,
+    91%,
+    100% {
+      transform: none;
+      text-shadow: none;
+    }
+    92% {
+      transform: translate(-2px, 0);
+      text-shadow:
+        3px 0 0 #7a7a7a,
+        -3px 0 0 #ffffff;
+    }
+    94% {
+      transform: translate(2px, 1px);
+      text-shadow:
+        -3px 0 0 #7a7a7a,
+        2px 0 0 #3a3a3a;
+    }
+    96% {
+      transform: translate(-1px, 0);
+      text-shadow: 2px 0 0 #555555;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-top,
+    .hero-bl,
+    .hero-br,
+    .hero-title-text {
+      animation: none;
+    }
+    .chevrons i {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+
+  /* ======================= SECTIONS ======================= */
+  .home-section {
+    padding-block: clamp(64px, 10vh, 112px);
+  }
+
+  .home-section--stats {
+    padding-top: clamp(72px, 12vh, 128px);
+  }
+
+  .post-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- stats ---------- */
+  .stats-head {
+    text-align: center;
+    margin-bottom: clamp(44px, 7vh, 72px);
+  }
+
+  .stats-head .eyebrow {
+    justify-content: center;
+  }
+
+  .stats-head .section-title {
+    margin-top: 14px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(24px, 3.4vw, 52px);
+  }
+
+  .stat {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 26px;
+  }
+
+  .stat-value {
+    font-size: clamp(44px, 5.2vw, 64px);
+    line-height: 1.1;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+
+  .stat-label {
+    margin-top: 20px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #fff;
+  }
+
+  .stat-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  /* ---------- about ---------- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .about-copy p:not(.eyebrow):not(.section-title) {
+    margin-top: 18px;
+    max-width: 520px;
+    color: var(--fg-body);
+    line-height: 2;
+  }
+
+  .about-link {
+    margin-top: 28px;
+  }
+
+  .terminal {
+    border: 1px solid var(--line-strong);
+    background: #080808;
+    box-shadow: 10px 10px 0 0 #141414;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #0b0b0b;
+  }
+
+  .terminal-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .terminal-dots i {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+  }
+
+  .terminal-dots i:nth-child(2) {
+    background: var(--muted);
+  }
+
+  .terminal-dots i:nth-child(3) {
+    background: #3a3a3a;
+  }
+
+  .terminal-title {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .terminal-body {
+    margin: 0;
+    padding: 22px 24px 26px;
+    font-family: var(--px);
+    font-size: 13.5px;
+    line-height: 2.05;
+    color: #c9c9c9;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .t-p {
+    color: #fff;
+  }
+
+  @media (max-width: 960px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero-bl {
+      left: var(--pad);
+      right: var(--pad);
+      bottom: 92px;
+      max-width: none;
+    }
+
+    .hero-kicker {
+      margin-bottom: 6px;
+    }
+
+    .hero-latest {
+      margin-bottom: 0;
+      font-size: 15px;
+    }
+
+    .hero-note {
+      display: none;
+    }
+
+    .hero-br {
+      left: var(--pad);
+      right: var(--pad);
+      text-align: right;
+      bottom: 196px;
+    }
+
+    .hero-br-small {
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .hero-big {
+      font-size: 24px;
+      line-height: 1.4;
+    }
+
+    .hero-side {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

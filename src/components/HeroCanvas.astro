@@ -1,0 +1,18 @@
+---
+interface Props {
+  id?: string;
+  class?: string;
+}
+const { id = 'hero-canvas', class: className = 'hero-canvas' } = Astro.props;
+---
+
+<canvas id={id} class={className} aria-hidden="true"></canvas>
+
+<script>
+  import { initHeroScene } from '../scripts/hero-scene';
+
+  const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    initHeroScene(canvas);
+  }
+</script>

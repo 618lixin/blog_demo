@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout title="404 · 信号丢失" description="页面不存在" hideFooter>
+  <div class="page wrap notfound">
+    <p class="eyebrow">ERROR // SIGNAL LOST</p>
+    <h1 class="nf-code" data-text="404">404</h1>
+    <p class="nf-title">信号丢失了</p>
+    <p class="nf-desc">
+      这个页面可能已经漂移到月之暗面的另一侧。<br />
+      检查一下地址，或者回到有光的地方。
+    </p>
+    <div class="nf-actions">
+      <a class="btn-pixel" href={withBase('/')}>← 返回首页</a>
+      <a class="btn-pixel" href={withBase('/blog/')}>看看日志 →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: var(--header-h);
+  }
+
+  .nf-code {
+    margin-top: 18px;
+    font-size: clamp(96px, 20vw, 220px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #fff;
+    animation: nf-glitch 4.5s steps(1) infinite;
+  }
+
+  @keyframes nf-glitch {
+    0%,
+    86%,
+    100% {
+      transform: none;
+      text-shadow: none;
+    }
+    88% {
+      transform: translate(-4px, 0);
+      text-shadow:
+        6px 0 0 #7a7a7a,
+        -6px 0 0 #ffffff;
+    }
+    91% {
+      transform: translate(4px, 2px);
+      text-shadow:
+        -6px 0 0 #7a7a7a,
+        4px 0 0 #3a3a3a;
+    }
+    94% {
+      transform: translate(-2px, 0);
+      text-shadow: 4px 0 0 #555555;
+    }
+  }
+
+  .nf-title {
+    margin-top: 8px;
+    font-size: clamp(22px, 2.6vw, 30px);
+    letter-spacing: 0.1em;
+    color: #fff;
+  }
+
+  .nf-desc {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 2;
+    color: var(--muted);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 36px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-code {
+      animation: none;
+    }
+  }
+</style>

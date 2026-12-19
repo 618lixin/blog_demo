@@ -1,0 +1,75 @@
+---
+const items = ['信号已接通', '欢迎来到月之暗面', '保持好奇', '持续构建', '记录思考', '对抗遗忘'];
+---
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {[0, 1].map(() => (
+      <div class="ticker-group">
+        {items.map((it) => (
+          <span class="ticker-item">
+            {it}
+            <i class="ticker-sep">■</i>
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    overflow: hidden;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    border-block: 1px solid var(--line);
+    background: #000;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker-move 36s linear infinite;
+  }
+
+  .ticker-group {
+    display: flex;
+    flex: none;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    white-space: nowrap;
+  }
+
+  .ticker-sep {
+    font-style: normal;
+    font-size: 7px;
+    color: #4a4a4a;
+  }
+
+  @keyframes ticker-move {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+    }
+  }
+</style>
